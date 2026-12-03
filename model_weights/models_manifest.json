@@ -1,0 +1,86 @@
+{
+  "mediapipe": [
+    {
+      "name": "hand_landmarker",
+      "file": "model_weights/mediapipe/hand_landmarker.task",
+      "size_bytes": 7819105,
+      "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+      "license": "Apache-2.0",
+      "source": "Google MediaPipe Tasks",
+      "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task"
+    },
+    {
+      "name": "pose_landmarker_lite",
+      "file": "model_weights/mediapipe/pose_landmarker_lite.task",
+      "size_bytes": 5777746,
+      "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+      "license": "Apache-2.0",
+      "source": "Google MediaPipe Tasks",
+      "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task"
+    },
+    {
+      "name": "face_landmarker",
+      "file": "model_weights/mediapipe/face_landmarker.task",
+      "size_bytes": 3758596,
+      "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+      "license": "Apache-2.0",
+      "source": "Google MediaPipe Tasks",
+      "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task"
+    }
+  ],
+  "models": [
+    {
+      "id": "static_asl_multids",
+      "name": "ASL Multi-Dataset ResMLP (Static A-Z, 0-9)",
+      "type": "static",
+      "framework": "onnxruntime",
+      "repository": "Local ONNX trained on Hnam25 (MIT) + Marxulia ASL (CC0/HF)",
+      "license": "MIT",
+      "model_file": "model_weights/static_multids/static_asl_multids.onnx",
+      "classes_file": "model_weights/static_multids/classes.json",
+      "input_shape": [
+        1,
+        63
+      ],
+      "num_classes": 36,
+      "sha256": "b386ae5e9b331eea34eb62726759f22868b4b56eab62e1760bece5e237659dcb",
+      "notes": "Cross-dataset canonicalized ResMLP (96.74% Hnam25 P9 test, 96.57% Marxulia held-out test)."
+    },
+    {
+      "id": "static_asl_mlp",
+      "name": "ASL Landmark MLP (Static A-Z, 0-9)",
+      "type": "static",
+      "framework": "onnxruntime",
+      "repository": "https://huggingface.co/nocontextdoruk/asl-landmark-mlp",
+      "license": "CC-BY-NC-4.0",
+      "model_file": "model_weights/static_mlp/mlp_asl.onnx",
+      "classes_file": "model_weights/static_mlp/mlp_classes.json",
+      "input_shape": [
+        1,
+        63
+      ],
+      "num_classes": 36,
+      "sha256": "af11fadedc7b4320cfc0a285a3cf84a4d8794be3f0841ab1640f5cbb5e625e68",
+      "notes": "21 MediaPipe hand landmarks (x,y,z), wrist-centered and normalized by ||L9 - L0||."
+    },
+    {
+      "id": "dynamic_asl_bigru",
+      "name": "ASL Conv1D-BiGRU (Dynamic 25 Words)",
+      "type": "dynamic",
+      "framework": "onnxruntime",
+      "repository": "https://huggingface.co/thehackgamer/asl-sign-language-model",
+      "license": "Open-source Hugging Face weights (check repository card)",
+      "model_file": "model_weights/dynamic_bigru/asl_model.onnx",
+      "config_file": "model_weights/dynamic_bigru/config.json",
+      "classes_file": "model_weights/dynamic_bigru/label_map.json",
+      "input_shape": [
+        1,
+        30,
+        126
+      ],
+      "num_classes": 25,
+      "sha256": "8d9518dd7ab27650325ede1f795d3fd4f7715fd44de8636b45bdc6a0fb881d16",
+      "notes": "30-frame sequence of left+right MediaPipe hand landmarks (21*3*2=126), wrist-centered & palm-scale normalized."
+    }
+  ]
+}

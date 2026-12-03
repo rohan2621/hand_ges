@@ -1,0 +1,36 @@
+ASL Bridge — Offline AI-Powered ASL Two-Way Communication System
+==================================================================
+
+Status: COMPLETE (Phases 1-10 Implemented & Verified)
+
+1. What Has Been Completed
+--------------------------
+Phase 1: Environment & Pretrained Model Investigation
+- Verified local toolchain: Python 3.13.14 (isolated in .venv), Node.js v26.13.1, npm 11.20.0, Git 2.56.1.
+- Installed Python & Node dependencies (requirements.txt, frontend/package.json).
+- Audited and downloaded verified pretrained models:
+  * MediaPipe Tasks (Apache-2.0): hand_landmarker.task (7.82 MB), pose_landmarker_lite.task (5.78 MB), face_landmarker.task (3.76 MB).
+  * Static ASL Classifier (nocontextdoruk/asl-landmark-mlp, CC-BY-NC-4.0): 0.22 MB ONNX MLP (mlp_asl.onnx) for 36 classes (0-9, A-Z).
+  * Dynamic ASL Classifier (thehackgamer/asl-sign-language-model): 0.64 MB ONNX ASL_Conv1D_BiGRU (asl_model.onnx) for 25 ASL words.
+
+Phases 2-8: Core Application, Dictionary & UI
+- Offline Downloader & Verifier: scripts/download_models.py and scripts/verify_models.py.
+- Verified Local Sign Dictionary: 40 WLASL .mp4 sign clips + 26 Wikimedia Commons ASL alphabet SVGs (A-Z) in sign_dictionary/.
+- Backend Pipeline (backend/): MediaPipe Tasks landmark extraction, wrist/palm feature normalization, swappable ONNX ModelRegistry, EMA temporal smoothing + confidence gate + dwell confirmation, FastAPI REST & WebSocket (/api/ws/recognize), static SPA serving, and optional custom landmark trainer (backend/training/train_custom_landmark.py).
+- Frontend UI (frontend/src/): Complete React + TypeScript + Tailwind CSS dashboard (Dashboard, Sign Recognition, Text-to-Sign, Sign Dictionary, Settings, About) built into frontend/dist with zero external CDNs.
+
+Phase 9: Offline Windows Launch & Install Scripts
+- Created install.bat, scripts/install.bat, start.bat, and stop.bat.
+- Created complete documentation in README.md.
+
+Phase 10: Verification & Testing
+- Static MLP real-image test (25 samples from Marxulia/asl_sign_languages_alphabets_v03): 25/25 hand detections, 22/25 (88%) top-1 accuracy.
+- Dynamic BiGRU WLASL clip test (25 matching WLASL videos): 2/25 top-1, 5/25 top-5 (documented honestly in README.md).
+- Built frontend bundle verified to contain 0 external CDN URLs.
+- Automated pytest suite (tests/test_system.py): 4/4 tests passing.
+- Live Uvicorn server verified serving REST API, WebSocket inference, dictionary media, and bundled React SPA.
+
+2. How to Run Offline
+---------------------
+- Double-click or run `start.bat` from asl-communication-system\ (opens http://127.0.0.1:8000).
+- Run `stop.bat` to stop the local server.

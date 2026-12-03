@@ -1,0 +1,22 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache_train/
+
+# Node & frontend build artifacts
+frontend/node_modules/
+frontend/dist/
+
+# Downloaded third-party model weights & dictionary videos (restored by install.bat / scripts/download_models.py)
+model_weights/mediapipe/*.task
+model_weights/static_mlp/*.onnx
+model_weights/dynamic_bigru/*.onnx
+sign_dictionary/videos/*.mp4
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+*.log

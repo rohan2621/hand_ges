@@ -1,0 +1,604 @@
+{
+  "version": "1.0.0",
+  "disclaimer": "Dictionary lookup maps English tokens to verified WLASL word-level sign clips or ASL manual alphabet fingerspelling. Word-by-word substitution is NOT full ASL grammatical translation.",
+  "signs": [
+    {
+      "word": "hello",
+      "gloss": "HELLO",
+      "video_file": "hello.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "27184",
+      "source_signer_id": 41,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 763502
+    },
+    {
+      "word": "thank you",
+      "gloss": "THANK YOU",
+      "video_file": "thank_you.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69502",
+      "source_signer_id": 115,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 3354512
+    },
+    {
+      "word": "water",
+      "gloss": "WATER",
+      "video_file": "water.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "62505",
+      "source_signer_id": 10,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 72947
+    },
+    {
+      "word": "help",
+      "gloss": "HELP",
+      "video_file": "help.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69364",
+      "source_signer_id": 115,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 6123752
+    },
+    {
+      "word": "yes",
+      "gloss": "YES",
+      "video_file": "yes.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69546",
+      "source_signer_id": 118,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 3033178
+    },
+    {
+      "word": "no",
+      "gloss": "NO",
+      "video_file": "no.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69411",
+      "source_signer_id": 118,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 2788375
+    },
+    {
+      "word": "please",
+      "gloss": "PLEASE",
+      "video_file": "please.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69434",
+      "source_signer_id": 115,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 3575416
+    },
+    {
+      "word": "sorry",
+      "gloss": "SORRY",
+      "video_file": "sorry.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "53371",
+      "source_signer_id": 11,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 52587
+    },
+    {
+      "word": "drink",
+      "gloss": "DRINK",
+      "video_file": "drink.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69302",
+      "source_signer_id": 115,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 6212215
+    },
+    {
+      "word": "eat",
+      "gloss": "EAT",
+      "video_file": "eat.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69307",
+      "source_signer_id": 118,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 2566247
+    },
+    {
+      "word": "good",
+      "gloss": "GOOD",
+      "video_file": "good.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69347",
+      "source_signer_id": 118,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 2170692
+    },
+    {
+      "word": "bad",
+      "gloss": "BAD",
+      "video_file": "bad.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69219",
+      "source_signer_id": 118,
+      "split": "test",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 2270584
+    },
+    {
+      "word": "fine",
+      "gloss": "FINE",
+      "video_file": "fine.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "21870",
+      "source_signer_id": 38,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 450146
+    },
+    {
+      "word": "happy",
+      "gloss": "HAPPY",
+      "video_file": "happy.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "26530",
+      "source_signer_id": 10,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 66910
+    },
+    {
+      "word": "sad",
+      "gloss": "SAD",
+      "video_file": "sad.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69450",
+      "source_signer_id": 118,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 3169860
+    },
+    {
+      "word": "love",
+      "gloss": "LOVE",
+      "video_file": "love.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "34123",
+      "source_signer_id": 6,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 232109
+    },
+    {
+      "word": "like",
+      "gloss": "LIKE",
+      "video_file": "like.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69389",
+      "source_signer_id": 118,
+      "split": "test",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 2464658
+    },
+    {
+      "word": "want",
+      "gloss": "WANT",
+      "video_file": "want.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69524",
+      "source_signer_id": 118,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 2933195
+    },
+    {
+      "word": "need",
+      "gloss": "NEED",
+      "video_file": "need.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "37886",
+      "source_signer_id": 11,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 46958
+    },
+    {
+      "word": "go",
+      "gloss": "GO",
+      "video_file": "go.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69345",
+      "source_signer_id": 118,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 2941826
+    },
+    {
+      "word": "come",
+      "gloss": "COME",
+      "video_file": "come.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69275",
+      "source_signer_id": 115,
+      "split": "test",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 3601188
+    },
+    {
+      "word": "more",
+      "gloss": "MORE",
+      "video_file": "more.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69401",
+      "source_signer_id": 115,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 3372137
+    },
+    {
+      "word": "friend",
+      "gloss": "FRIEND",
+      "video_file": "friend.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "23574",
+      "source_signer_id": 11,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 60276
+    },
+    {
+      "word": "family",
+      "gloss": "FAMILY",
+      "video_file": "family.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69316",
+      "source_signer_id": 116,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 4068116
+    },
+    {
+      "word": "name",
+      "gloss": "NAME",
+      "video_file": "name.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69405",
+      "source_signer_id": 118,
+      "split": "test",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 3095671
+    },
+    {
+      "word": "who",
+      "gloss": "WHO",
+      "video_file": "who.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69534",
+      "source_signer_id": 118,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 2660430
+    },
+    {
+      "word": "what",
+      "gloss": "WHAT",
+      "video_file": "what.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69531",
+      "source_signer_id": 118,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 2719067
+    },
+    {
+      "word": "where",
+      "gloss": "WHERE",
+      "video_file": "where.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "63087",
+      "source_signer_id": 11,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 45542
+    },
+    {
+      "word": "when",
+      "gloss": "WHEN",
+      "video_file": "when.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69532",
+      "source_signer_id": 118,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 3379396
+    },
+    {
+      "word": "how",
+      "gloss": "HOW",
+      "video_file": "how.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69370",
+      "source_signer_id": 115,
+      "split": "test",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 3733911
+    },
+    {
+      "word": "book",
+      "gloss": "BOOK",
+      "video_file": "book.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69241",
+      "source_signer_id": 118,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 3012348
+    },
+    {
+      "word": "computer",
+      "gloss": "COMPUTER",
+      "video_file": "computer.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "12328",
+      "source_signer_id": 11,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 95228
+    },
+    {
+      "word": "deaf",
+      "gloss": "DEAF",
+      "video_file": "deaf.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "14882",
+      "source_signer_id": 36,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 391520
+    },
+    {
+      "word": "hearing",
+      "gloss": "HEARING",
+      "video_file": "hearing.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "65884",
+      "source_signer_id": 106,
+      "split": "test",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 121519
+    },
+    {
+      "word": "doctor",
+      "gloss": "DOCTOR",
+      "video_file": "doctor.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "17015",
+      "source_signer_id": 36,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 388470
+    },
+    {
+      "word": "food",
+      "gloss": "FOOD",
+      "video_file": "food.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69330",
+      "source_signer_id": 117,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 3448584
+    },
+    {
+      "word": "meet",
+      "gloss": "MEET",
+      "video_file": "meet.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "35511",
+      "source_signer_id": 31,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 694128
+    },
+    {
+      "word": "work",
+      "gloss": "WORK",
+      "video_file": "work.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "63806",
+      "source_signer_id": 41,
+      "split": "train",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 671168
+    },
+    {
+      "word": "school",
+      "gloss": "SCHOOL",
+      "video_file": "school.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69455",
+      "source_signer_id": 118,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 2934480
+    },
+    {
+      "word": "time",
+      "gloss": "TIME",
+      "video_file": "time.mp4",
+      "source_dataset": "WLASL (Voxel51/WLASL verified mirror)",
+      "source_video_id": "69511",
+      "source_signer_id": 118,
+      "split": "val",
+      "license": "C-UDA (Computational Use of Data Agreement - Academic/Research)",
+      "size_bytes": 2748896
+    }
+  ],
+  "alphabet": [
+    {
+      "letter": "A",
+      "file": "A.svg",
+      "source": "Wikimedia Commons (File:Sign language A.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "B",
+      "file": "B.svg",
+      "source": "Wikimedia Commons (File:Sign language B.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "C",
+      "file": "C.svg",
+      "source": "Wikimedia Commons (File:Sign language C.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "D",
+      "file": "D.svg",
+      "source": "Wikimedia Commons (File:Sign language D.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "E",
+      "file": "E.svg",
+      "source": "Wikimedia Commons (File:Sign language E.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "F",
+      "file": "F.svg",
+      "source": "Wikimedia Commons (File:Sign language F.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "G",
+      "file": "G.svg",
+      "source": "Wikimedia Commons (File:Sign language G.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "H",
+      "file": "H.svg",
+      "source": "Wikimedia Commons (File:Sign language H.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "I",
+      "file": "I.svg",
+      "source": "Wikimedia Commons (File:Sign language I.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "J",
+      "file": "J.svg",
+      "source": "Wikimedia Commons (File:Sign language J.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "K",
+      "file": "K.svg",
+      "source": "Wikimedia Commons (File:Sign language K.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "L",
+      "file": "L.svg",
+      "source": "Wikimedia Commons (File:Sign language L.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "M",
+      "file": "M.svg",
+      "source": "Wikimedia Commons (File:Sign language M.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "N",
+      "file": "N.svg",
+      "source": "Wikimedia Commons (File:Sign language N.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "O",
+      "file": "O.svg",
+      "source": "Wikimedia Commons (File:Sign language O.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "P",
+      "file": "P.svg",
+      "source": "Wikimedia Commons (File:Sign language P.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "Q",
+      "file": "Q.svg",
+      "source": "Wikimedia Commons (File:Sign language Q.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "R",
+      "file": "R.svg",
+      "source": "Wikimedia Commons (File:Sign language R.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "S",
+      "file": "S.svg",
+      "source": "Wikimedia Commons (File:Sign language S.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "T",
+      "file": "T.svg",
+      "source": "Wikimedia Commons (File:Sign language T.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "U",
+      "file": "U.svg",
+      "source": "Wikimedia Commons (File:Sign language U.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "V",
+      "file": "V.svg",
+      "source": "Wikimedia Commons (File:Sign language V.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "W",
+      "file": "W.svg",
+      "source": "Wikimedia Commons (File:Sign language W.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "X",
+      "file": "X.svg",
+      "source": "Wikimedia Commons (File:Sign language X.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "Y",
+      "file": "Y.svg",
+      "source": "Wikimedia Commons (File:Sign language Y.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    },
+    {
+      "letter": "Z",
+      "file": "Z.svg",
+      "source": "Wikimedia Commons (File:Sign language Z.svg)",
+      "license": "Public Domain / CC-BY-SA"
+    }
+  ]
+}
