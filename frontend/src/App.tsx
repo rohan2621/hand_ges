@@ -3,12 +3,20 @@ import { api } from './api/client';
 import { AboutView } from './components/AboutView';
 import { DashboardView } from './components/DashboardView';
 import { DictionaryView } from './components/DictionaryView';
+import { PhoneCameraView } from './components/PhoneCameraView';
 import { SettingsView } from './components/SettingsView';
 import { Sidebar } from './components/Sidebar';
 import { SignRecognitionView } from './components/SignRecognitionView';
 import { TextToSignView } from './components/TextToSignView';
+import { UsbPhoneModal } from './components/UsbPhoneModal';
 import { useSpeech } from './hooks/useSpeech';
-import type { EngineSettings, NavTab, RecognitionMode, SystemStatus } from './types';
+import type {
+  CameraSourceMode,
+  EngineSettings,
+  NavTab,
+  RecognitionMode,
+  SystemStatus,
+} from './types';
 
 const DEFAULT_SETTINGS: EngineSettings = {
   mode: 'hybrid',
@@ -25,10 +33,20 @@ const DEFAULT_SETTINGS: EngineSettings = {
 };
 
 export const App: React.FC = () => {
+  const isPhoneCameraRoute =
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/phone-camera' ||
+      new URLSearchParams(window.location.search).get('view') === 'phone-camera');
+
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [status, setStatus] = useState<SystemStatus | null>(null);
   const [settings, setSettings] = useState<EngineSettings>(DEFAULT_SETTINGS);
   const [selectedCameraId, setSelectedCameraId] = useState('');
+  const [cameraSourceMode, setCameraSourceMode] = useState<CameraSourceMode>('webcam');
+  const [usbStreamUrl, setUsbStreamUrl] = useState('http://127.0.0.1:4747/video');
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  const [usbModalOpen, setUsbModalOpen] = useState(false);
+  const [autoStartTrigger, setAutoStartTrigger] = useState(0);
   const [cameraPermission, setCameraPermission] = useState<'unknown' | 'granted' | 'denied'>('unknown');
   const [browserOnline, setBrowserOnline] = useState<boolean>(
     typeof navigator !== 'undefined' ? navigator.onLine : false,
@@ -52,9 +70,35 @@ export const App: React.FC = () => {
     }
   }, []);
 
+  const refreshCameras = useCallback(async (requestPermission = false) => {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      if (requestPermission && navigator.mediaDevices.getUserMedia) {
+        const tmp = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        tmp.getTracks().forEach((t) => t.stop());
+        setCameraPermission('granted');
+      }
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      setCameras(devs.filter((d) => d.kind === 'videoinput'));
+    } catch {
+      // ignore permission denial during passive scan
+    }
+  }, []);
+
   useEffect(() => {
+    if (isPhoneCameraRoute) return;
     void refreshStatus();
-  }, [refreshStatus]);
+  }, [isPhoneCameraRoute, refreshStatus]);
+
+  useEffect(() => {
+    if (isPhoneCameraRoute) return;
+    void refreshCameras(false);
+    const md = navigator.mediaDevices;
+    if (!md?.addEventListener) return;
+    const onDeviceChange = () => void refreshCameras(false);
+    md.addEventListener('devicechange', onDeviceChange);
+    return () => md.removeEventListener('devicechange', onDeviceChange);
+  }, [isPhoneCameraRoute, refreshCameras]);
 
   useEffect(() => {
     const onOnline = () => setBrowserOnline(true);
@@ -82,6 +126,10 @@ export const App: React.FC = () => {
       status.mediapipe.hand_landmarker &&
       status.models.some((m) => m.available),
   );
+
+  if (isPhoneCameraRoute) {
+    return <PhoneCameraView />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 text-slate-900">
@@ -120,7 +168,14 @@ export const App: React.FC = () => {
           <SignRecognitionView
             settings={settings}
             selectedCameraId={selectedCameraId}
+            cameraSourceMode={cameraSourceMode}
+            cameras={cameras}
+            usbStreamUrl={usbStreamUrl}
+            autoStartTrigger={autoStartTrigger}
             speech={speech}
+            onSelectCamera={setSelectedCameraId}
+            onChangeCameraSourceMode={setCameraSourceMode}
+            onOpenUsbPhoneModal={() => setUsbModalOpen(true)}
             onUpdateMode={handleUpdateMode}
             onSaveSettings={handleSaveSettings}
             onCameraPermissionChange={setCameraPermission}
@@ -136,8 +191,15 @@ export const App: React.FC = () => {
           <SettingsView
             settings={settings}
             models={status?.models || []}
+            cameras={cameras}
             selectedCameraId={selectedCameraId}
-            onSelectCamera={setSelectedCameraId}
+            cameraSourceMode={cameraSourceMode}
+            onSelectCamera={(id) => {
+              setSelectedCameraId(id);
+              setCameraSourceMode('webcam');
+            }}
+            onRefreshCameras={refreshCameras}
+            onOpenUsbPhoneModal={() => setUsbModalOpen(true)}
             onSaveSettings={handleSaveSettings}
             speech={speech}
           />
@@ -145,6 +207,33 @@ export const App: React.FC = () => {
 
         {activeTab === 'about' && <AboutView status={status} />}
       </main>
+
+      <UsbPhoneModal
+        open={usbModalOpen}
+        onClose={() => setUsbModalOpen(false)}
+        cameras={cameras}
+        selectedCameraId={selectedCameraId}
+        usbStreamUrl={usbStreamUrl}
+        activeSourceMode={cameraSourceMode}
+        onRefreshCameras={refreshCameras}
+        onUseBrowserCamera={(deviceId) => {
+          setSelectedCameraId(deviceId);
+          setCameraSourceMode('webcam');
+          setActiveTab('recognize');
+          setAutoStartTrigger((n) => n + 1);
+        }}
+        onUseUsbPhoneBridge={() => {
+          setCameraSourceMode('usb-phone');
+          setActiveTab('recognize');
+          setAutoStartTrigger((n) => n + 1);
+        }}
+        onUseUsbStream={(sourceUrl) => {
+          setUsbStreamUrl(sourceUrl);
+          setCameraSourceMode('usb-stream');
+          setActiveTab('recognize');
+          setAutoStartTrigger((n) => n + 1);
+        }}
+      />
     </div>
   );
 };

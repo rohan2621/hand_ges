@@ -10,6 +10,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Smartphone,
   Space,
   Square,
   Trash2,
@@ -18,15 +19,32 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { api, getRecognizeWsUrl } from '../api/client';
+import {
+  api,
+  getPhoneWatchWsUrl,
+  getRecognizeWsUrl,
+  getUsbStreamWsUrl,
+} from '../api/client';
 import type { SpeechState } from '../hooks/useSpeech';
-import type { EngineSettings, PredictionPayload, RecognitionMode } from '../types';
+import type {
+  CameraSourceMode,
+  EngineSettings,
+  PredictionPayload,
+  RecognitionMode,
+} from '../types';
 import { drawLandmarksOverlay } from '../utils/landmarksDraw';
 
 interface SignRecognitionViewProps {
   settings: EngineSettings;
   selectedCameraId: string;
+  cameraSourceMode: CameraSourceMode;
+  cameras: MediaDeviceInfo[];
+  usbStreamUrl: string;
+  autoStartTrigger: number;
   speech: SpeechState;
+  onSelectCamera: (id: string) => void;
+  onChangeCameraSourceMode: (mode: CameraSourceMode) => void;
+  onOpenUsbPhoneModal: () => void;
   onUpdateMode: (mode: RecognitionMode) => void;
   onSaveSettings: (patch: Partial<EngineSettings>) => Promise<void>;
   onCameraPermissionChange: (perm: 'granted' | 'denied') => void;
@@ -36,7 +54,14 @@ interface SignRecognitionViewProps {
 export const SignRecognitionView: React.FC<SignRecognitionViewProps> = ({
   settings,
   selectedCameraId,
+  cameraSourceMode,
+  cameras,
+  usbStreamUrl,
+  autoStartTrigger,
   speech,
+  onSelectCamera,
+  onChangeCameraSourceMode,
+  onOpenUsbPhoneModal,
   onUpdateMode,
   onSaveSettings,
   onCameraPermissionChange,
@@ -52,6 +77,9 @@ export const SignRecognitionView: React.FC<SignRecognitionViewProps> = ({
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [wsConnected, setWsConnected] = useState(false);
+  const [phoneFrameSrc, setPhoneFrameSrc] = useState<string | null>(null);
+  const [phonePublisherConnected, setPhonePublisherConnected] = useState(false);
+  const [phoneCameraLabel, setPhoneCameraLabel] = useState('Phone Camera (USB)');
   const [mirrored, setMirrored] = useState(true);
   const [flipAiInput, setFlipAiInput] = useState(false);
   const [videoAspect, setVideoAspect] = useState<number>(4 / 3);
@@ -70,7 +98,15 @@ export const SignRecognitionView: React.FC<SignRecognitionViewProps> = ({
 
   useEffect(() => {
     flipAiRef.current = flipAiInput;
-  }, [flipAiInput]);
+    if (
+      cameraActive &&
+      cameraSourceMode !== 'webcam' &&
+      wsRef.current &&
+      wsRef.current.readyState === WebSocket.OPEN
+    ) {
+      wsRef.current.send(JSON.stringify({ type: 'config', flip_ai: flipAiInput }));
+    }
+  }, [cameraActive, cameraSourceMode, flipAiInput]);
 
   const appendConfirmedSign = useCallback(
     (rawSign: string, confidence = 1.0, sourceType = 'manual') => {
@@ -122,24 +158,152 @@ export const SignRecognitionView: React.FC<SignRecognitionViewProps> = ({
     }
     setCameraActive(false);
     setWsConnected(false);
+    setPhoneFrameSrc(null);
+    setPhonePublisherConnected(false);
     setPrediction(null);
   }, []);
 
+  const handleRemotePhoneFrame = useCallback(
+    (payload: {
+      image?: string;
+      width?: number;
+      height?: number;
+      ai_flipped?: boolean;
+      prediction?: PredictionPayload;
+    }) => {
+      if (payload.image) {
+        setPhoneFrameSrc(payload.image);
+      }
+      if (payload.width && payload.height && payload.width > 0 && payload.height > 0) {
+        setVideoAspect(payload.width / payload.height);
+      }
+      if (payload.prediction) {
+        const pred = payload.prediction;
+        setPrediction(pred);
+        if (overlayRef.current) {
+          const w = payload.width || 640;
+          const h = payload.height || 480;
+          if (overlayRef.current.width !== w) overlayRef.current.width = w;
+          if (overlayRef.current.height !== h) overlayRef.current.height = h;
+          const ctx = overlayRef.current.getContext('2d');
+          if (ctx) {
+            const effectiveMirror = payload.ai_flipped ? !mirroredRef.current : mirroredRef.current;
+            drawLandmarksOverlay(ctx, w, h, pred.landmarks, effectiveMirror);
+          }
+        }
+        if (pred.confirmed && pred.confirmed_sign) {
+          appendConfirmedSign(pred.confirmed_sign, pred.confidence, pred.source_type || 'model');
+        }
+      }
+    },
+    [appendConfirmedSign],
+  );
+
   const startCamera = useCallback(async () => {
     setCameraError(null);
+
+    if (cameraSourceMode === 'usb-phone') {
+      setMirrored(false);
+      const ws = new WebSocket(getPhoneWatchWsUrl());
+      ws.onopen = () => {
+        setWsConnected(true);
+        ws.send(JSON.stringify({ type: 'config', flip_ai: flipAiRef.current }));
+      };
+      ws.onclose = () => setWsConnected(false);
+      ws.onerror = () => setCameraError('WebSocket connection to local USB phone relay failed.');
+      ws.onmessage = (evt) => {
+        try {
+          const data = JSON.parse(evt.data) as {
+            type?: string;
+            publisher_connected?: boolean;
+            camera_label?: string;
+            image?: string;
+            width?: number;
+            height?: number;
+            ai_flipped?: boolean;
+            prediction?: PredictionPayload;
+          };
+          if (data.type === 'phone_status') {
+            setPhonePublisherConnected(Boolean(data.publisher_connected));
+            if (data.camera_label) setPhoneCameraLabel(data.camera_label);
+            if (!data.publisher_connected) {
+              setPhoneFrameSrc(null);
+            }
+          } else if (data.type === 'phone_frame') {
+            setPhonePublisherConnected(true);
+            handleRemotePhoneFrame(data);
+          }
+        } catch {
+          // ignore
+        }
+      };
+      wsRef.current = ws;
+      setCameraActive(true);
+      return;
+    }
+
+    if (cameraSourceMode === 'usb-stream') {
+      setMirrored(false);
+      const ws = new WebSocket(getUsbStreamWsUrl());
+      ws.onopen = () => {
+        setWsConnected(true);
+        ws.send(
+          JSON.stringify({
+            type: 'start',
+            source: usbStreamUrl,
+            flip_ai: flipAiRef.current,
+          }),
+        );
+      };
+      ws.onclose = () => setWsConnected(false);
+      ws.onerror = () => setCameraError('WebSocket connection to USB stream worker failed.');
+      ws.onmessage = (evt) => {
+        try {
+          const data = JSON.parse(evt.data) as {
+            type?: string;
+            detail?: string;
+            image?: string;
+            width?: number;
+            height?: number;
+            ai_flipped?: boolean;
+            prediction?: PredictionPayload;
+          };
+          if (data.type === 'error') {
+            setCameraError(data.detail || 'Unable to open USB stream source.');
+          } else if (data.type === 'phone_frame') {
+            setPhonePublisherConnected(true);
+            handleRemotePhoneFrame(data);
+          }
+        } catch {
+          // ignore
+        }
+      };
+      wsRef.current = ws;
+      setCameraActive(true);
+      return;
+    }
+
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setCameraError('Browser MediaDevices API is unavailable in this environment.');
       return;
     }
 
     try {
-      const constraints: MediaStreamConstraints = {
-        video: selectedCameraId
-          ? { deviceId: { exact: selectedCameraId }, width: { ideal: 640 }, height: { ideal: 480 } }
-          : { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
-        audio: false,
-      };
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      let stream: MediaStream;
+      try {
+        const constraints: MediaStreamConstraints = {
+          video: selectedCameraId
+            ? { deviceId: { exact: selectedCameraId }, width: { ideal: 640 }, height: { ideal: 480 } }
+            : { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+          audio: false,
+        };
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false,
+        });
+      }
       onCameraPermissionChange('granted');
       streamRef.current = stream;
 
@@ -229,7 +393,24 @@ export const SignRecognitionView: React.FC<SignRecognitionViewProps> = ({
       );
       stopCamera();
     }
-  }, [appendConfirmedSign, onCameraPermissionChange, selectedCameraId, stopCamera]);
+  }, [
+    appendConfirmedSign,
+    cameraSourceMode,
+    handleRemotePhoneFrame,
+    onCameraPermissionChange,
+    selectedCameraId,
+    stopCamera,
+    usbStreamUrl,
+  ]);
+
+  const lastAutoStartRef = useRef(0);
+  useEffect(() => {
+    if (autoStartTrigger > 0 && autoStartTrigger !== lastAutoStartRef.current) {
+      lastAutoStartRef.current = autoStartTrigger;
+      stopCamera();
+      void startCamera();
+    }
+  }, [autoStartTrigger, startCamera, stopCamera]);
 
   useEffect(() => {
     return () => {
@@ -344,6 +525,51 @@ export const SignRecognitionView: React.FC<SignRecognitionViewProps> = ({
             {flipAiInput ? 'AI: Flipped' : 'AI: Normal'}
           </button>
 
+          <select
+            aria-label="Camera source"
+            value={
+              cameraSourceMode === 'webcam' ? `webcam:${selectedCameraId}` : cameraSourceMode
+            }
+            onChange={(e) => {
+              const val = e.target.value;
+              if (cameraActive) {
+                stopCamera();
+              }
+              if (val === 'usb-phone') {
+                onChangeCameraSourceMode('usb-phone');
+              } else if (val === 'usb-stream') {
+                onChangeCameraSourceMode('usb-stream');
+              } else if (val.startsWith('webcam:')) {
+                onSelectCamera(val.slice('webcam:'.length));
+                onChangeCameraSourceMode('webcam');
+              }
+            }}
+            className="max-w-[200px] px-2.5 py-2 rounded-md bg-white border border-slate-200 text-xs font-medium text-slate-700 focus:border-sky-500 focus:outline-none"
+          >
+            <option value="webcam:">Default System Webcam</option>
+            {cameras.map((cam, idx) => (
+              <option key={cam.deviceId || idx} value={`webcam:${cam.deviceId}`}>
+                {cam.label || `Camera ${idx + 1}`}
+              </option>
+            ))}
+            <option value="usb-phone">Phone Camera (USB Bridge)</option>
+            <option value="usb-stream">USB Stream ({usbStreamUrl})</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={onOpenUsbPhoneModal}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-md border text-xs font-medium transition-colors ${
+              cameraSourceMode !== 'webcam'
+                ? 'bg-sky-50 border-sky-300 text-sky-700 font-semibold'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
+            title="Connect a USB phone camera (Android ADB Bridge, USB Webcam, or DroidCam)"
+          >
+            <Smartphone className="w-3.5 h-3.5 text-sky-600" />
+            Phone (USB)
+          </button>
+
           {!cameraActive ? (
             <button
               type="button"
@@ -392,7 +618,15 @@ export const SignRecognitionView: React.FC<SignRecognitionViewProps> = ({
                   }`}
                 />
                 <span className="text-slate-800 font-semibold">
-                  {wsConnected ? 'LOCAL STREAM ACTIVE' : 'CAMERA STANDBY'}
+                  {wsConnected
+                    ? cameraSourceMode === 'usb-phone'
+                      ? phonePublisherConnected
+                        ? `${phoneCameraLabel.toUpperCase()} ACTIVE`
+                        : 'WAITING FOR USB PHONE'
+                      : cameraSourceMode === 'usb-stream'
+                      ? 'USB STREAM ACTIVE'
+                      : 'LOCAL STREAM ACTIVE'
+                    : 'CAMERA STANDBY'}
                 </span>
               </div>
               <div className="flex items-center gap-3 text-slate-600">
@@ -410,27 +644,60 @@ export const SignRecognitionView: React.FC<SignRecognitionViewProps> = ({
               className="relative w-full bg-slate-900 flex items-center justify-center"
               style={{ aspectRatio: String(videoAspect) }}
             >
-              <video
-                ref={videoRef}
-                playsInline
-                muted
-                className={`w-full h-full object-contain ${mirrored ? '-scale-x-100' : ''} ${
-                  cameraActive ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
+              {cameraSourceMode === 'webcam' ? (
+                <video
+                  ref={videoRef}
+                  playsInline
+                  muted
+                  className={`w-full h-full object-contain ${mirrored ? '-scale-x-100' : ''} ${
+                    cameraActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              ) : (
+                phoneFrameSrc && (
+                  <img
+                    src={phoneFrameSrc}
+                    alt="USB Phone Camera Feed"
+                    className={`w-full h-full object-contain ${mirrored ? '-scale-x-100' : ''}`}
+                  />
+                )
+              )}
               <canvas
                 ref={overlayRef}
                 className="absolute inset-0 w-full h-full pointer-events-none object-contain"
               />
 
+              {cameraActive && cameraSourceMode !== 'webcam' && !phoneFrameSrc && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-900/90 text-slate-100">
+                  <div className="w-12 h-12 rounded-md bg-slate-800 border border-slate-700 flex items-center justify-center mb-3">
+                    <Smartphone className="w-6 h-6 text-sky-400" />
+                  </div>
+                  <h3 className="text-sm font-semibold">
+                    {cameraSourceMode === 'usb-phone'
+                      ? 'Waiting for Phone Camera over USB'
+                      : 'Connecting to USB Camera Stream...'}
+                  </h3>
+                  <p className="text-xs text-slate-300 max-w-md mt-1">
+                    {cameraSourceMode === 'usb-phone'
+                      ? 'Open http://127.0.0.1:8000/phone-camera on your USB-connected Android phone (or click Phone (USB) above) and tap Start Phone Camera.'
+                      : `Opening ${usbStreamUrl}...`}
+                  </p>
+                </div>
+              )}
+
               {!cameraActive && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-100">
                   <div className="w-12 h-12 rounded-md bg-white border border-slate-200 flex items-center justify-center mb-3 shadow-sm">
-                    <Camera className="w-6 h-6 text-sky-600" />
+                    {cameraSourceMode === 'webcam' ? (
+                      <Camera className="w-6 h-6 text-sky-600" />
+                    ) : (
+                      <Smartphone className="w-6 h-6 text-sky-600" />
+                    )}
                   </div>
                   <h3 className="text-sm font-semibold text-slate-900">Camera Inactive</h3>
                   <p className="text-xs text-slate-600 max-w-md mt-1">
-                    Click <strong>Start Camera</strong> to begin local landmark tracking. All frames stay on your computer.
+                    Click <strong>Start Camera</strong> to begin local landmark tracking, or click{' '}
+                    <strong>Phone (USB)</strong> to connect a USB phone camera.
                   </p>
                 </div>
               )}

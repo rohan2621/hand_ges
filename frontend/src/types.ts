@@ -152,3 +152,57 @@ export interface TextToSignResponse {
   disclaimer: string;
   sequence: TranslatedToken[];
 }
+
+export type CameraSourceMode = 'webcam' | 'usb-phone' | 'usb-stream';
+
+export interface AdbDeviceInfo {
+  serial: string;
+  state: string;
+  ready: boolean;
+  model: string;
+  product: string;
+  transport_id: string;
+}
+
+export interface UsbPhoneStatus {
+  adb_available: boolean;
+  adb_path: string | null;
+  devices: AdbDeviceInfo[];
+  reverse_rules: string[];
+  error: string | null;
+  phone_relay: {
+    publisher_connected: boolean;
+    camera_label: string;
+    connected_at: string | null;
+    frames_received: number;
+    watcher_count: number;
+  };
+  app_presets: Record<
+    string,
+    {
+      name: string;
+      port: number;
+      stream_url: string;
+    }
+  >;
+}
+
+export interface AdbConnectResponse {
+  ok: boolean;
+  serial: string;
+  model: string;
+  port: number;
+  phone_url: string;
+  browser_launched: boolean;
+  warning: string | null;
+}
+
+export interface AdbForwardResponse {
+  ok: boolean;
+  serial: string;
+  model: string;
+  preset: string;
+  name: string;
+  port: number;
+  stream_url: string;
+}

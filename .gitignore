@@ -9,6 +9,11 @@ __pycache__/
 # Node & frontend build artifacts
 frontend/node_modules/
 frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# PyInstaller build & Windows bundle outputs (rebuilt via scripts/build_exe.bat)
+build/
+dist/
 
 # Downloaded third-party model weights & dictionary videos (restored by install.bat / scripts/download_models.py)
 model_weights/mediapipe/*.task

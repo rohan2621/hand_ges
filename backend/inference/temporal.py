@@ -158,7 +158,7 @@ class TemporalPredictionEngine:
             if (
                 d_best_label is not None
                 and d_best_conf >= threshold
-                and (motion_energy > 0.032 or d_best_conf >= s_best_conf + 0.08)
+                and (motion_energy > 0.042 or d_best_conf >= max(0.75, s_best_conf + 0.15))
             ):
                 chosen_label, chosen_conf, chosen_type, chosen_top = d_best_label, d_best_conf, "dynamic", d_top
             elif s_best_label is not None:
@@ -184,8 +184,8 @@ class TemporalPredictionEngine:
         # Stability & confirmation logic:
         # Static signs only advance stability when the hand is held steady (avoiding transition spam)
         # and confidence is strong enough.
-        is_moving_transition = chosen_type == "static" and motion_energy > 0.016
-        strong_enough_to_confirm = chosen_conf >= max(threshold, 0.68)
+        is_moving_transition = chosen_type == "static" and motion_energy > 0.030
+        strong_enough_to_confirm = chosen_conf >= threshold
 
         if not self.settings.auto_confirm or is_moving_transition or not strong_enough_to_confirm:
             if is_moving_transition:

@@ -1,9 +1,12 @@
 import type {
+  AdbConnectResponse,
+  AdbForwardResponse,
   AlphabetEntry,
   DictionarySign,
   EngineSettings,
   SystemStatus,
   TextToSignResponse,
+  UsbPhoneStatus,
 } from '../types';
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -45,9 +48,35 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ text }),
     }),
+  getUsbPhoneStatus: () => requestJson<UsbPhoneStatus>('/api/usb-phone/status'),
+  connectAdbPhoneCamera: (port: number, serial?: string, launchBrowser = true) =>
+    requestJson<AdbConnectResponse>('/api/usb-phone/adb-connect', {
+      method: 'POST',
+      body: JSON.stringify({ port, serial: serial || null, launch_browser: launchBrowser }),
+    }),
+  forwardAdbApp: (preset: 'droidcam' | 'ipwebcam', serial?: string) =>
+    requestJson<AdbForwardResponse>('/api/usb-phone/adb-forward', {
+      method: 'POST',
+      body: JSON.stringify({ preset, serial: serial || null }),
+    }),
 };
 
 export function getRecognizeWsUrl(): string {
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${proto}//${window.location.host}/api/ws/recognize`;
+}
+
+export function getPhonePublishWsUrl(): string {
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${proto}//${window.location.host}/api/ws/phone-camera/publish`;
+}
+
+export function getPhoneWatchWsUrl(): string {
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${proto}//${window.location.host}/api/ws/phone-camera/watch`;
+}
+
+export function getUsbStreamWsUrl(): string {
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${proto}//${window.location.host}/api/ws/usb-stream`;
 }

@@ -1,13 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { Camera, Cpu, RefreshCw, Sliders, Volume2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Camera, Cpu, RefreshCw, Sliders, Smartphone, Volume2 } from 'lucide-react';
 import type { SpeechState } from '../hooks/useSpeech';
-import type { EngineSettings, ModelInfo, RecognitionMode } from '../types';
+import type { CameraSourceMode, EngineSettings, ModelInfo, RecognitionMode } from '../types';
 
 interface SettingsViewProps {
   settings: EngineSettings;
   models: ModelInfo[];
+  cameras: MediaDeviceInfo[];
   selectedCameraId: string;
+  cameraSourceMode: CameraSourceMode;
   onSelectCamera: (id: string) => void;
+  onRefreshCameras: (requestPermission?: boolean) => Promise<void>;
+  onOpenUsbPhoneModal: () => void;
   onSaveSettings: (patch: Partial<EngineSettings>) => Promise<void>;
   speech: SpeechState;
 }
@@ -15,27 +19,16 @@ interface SettingsViewProps {
 export const SettingsView: React.FC<SettingsViewProps> = ({
   settings,
   models,
+  cameras,
   selectedCameraId,
+  cameraSourceMode,
   onSelectCamera,
+  onRefreshCameras,
+  onOpenUsbPhoneModal,
   onSaveSettings,
   speech,
 }) => {
-  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [saving, setSaving] = useState(false);
-
-  const loadCameras = async () => {
-    if (!navigator.mediaDevices?.enumerateDevices) return;
-    try {
-      const devs = await navigator.mediaDevices.enumerateDevices();
-      setCameras(devs.filter((d) => d.kind === 'videoinput'));
-    } catch {
-      // ignore
-    }
-  };
-
-  useEffect(() => {
-    void loadCameras();
-  }, []);
 
   const staticModels = models.filter((m) => m.type === 'static');
   const dynamicModels = models.filter((m) => m.type === 'dynamic');
@@ -76,18 +69,28 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <Camera className="w-4 h-4 text-sky-600" />
             Camera Device
           </h3>
-          <button
-            type="button"
-            onClick={() => void loadCameras()}
-            className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-sm bg-white hover:bg-slate-100 border border-slate-200 text-slate-700"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            Refresh
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenUsbPhoneModal}
+              className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-sm bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-medium"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              USB Phone Camera...
+            </button>
+            <button
+              type="button"
+              onClick={() => void onRefreshCameras(true)}
+              className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-sm bg-white hover:bg-slate-100 border border-slate-200 text-slate-700"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Scan / Unlock Labels
+            </button>
+          </div>
         </div>
         <div className="p-4 space-y-2">
           <select
-            value={selectedCameraId}
+            value={cameraSourceMode === 'webcam' ? selectedCameraId : ''}
             onChange={(e) => onSelectCamera(e.target.value)}
             className="w-full rounded-md bg-slate-50 border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-sky-500 focus:outline-none"
           >
@@ -99,7 +102,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             ))}
           </select>
           <p className="text-xs text-slate-500">
-            Exact device labels appear after granting camera permission once.
+            {cameraSourceMode !== 'webcam'
+              ? `Currently using ${cameraSourceMode === 'usb-phone' ? 'Android USB Phone Bridge' : 'USB Stream URL'}. Select a webcam above to switch back.`
+              : 'Click "Scan / Unlock Labels" to reveal USB / Phone webcam names, or click "USB Phone Camera..." to connect an Android phone over USB.'}
           </p>
         </div>
       </section>
